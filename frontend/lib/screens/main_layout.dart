@@ -36,6 +36,7 @@ class MainLayout extends ConsumerStatefulWidget {
 
 class _MainLayoutState extends ConsumerState<MainLayout> {
   int _selectedIndex = 0;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   List<NavTabItem> _getPermittedTabs(User? user) {
     final allTabs = [
@@ -134,34 +135,61 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 840;
+        final isDesktop = constraints.maxWidth >= 768;
+        final isSmallMobile = constraints.maxWidth < 400;
 
         return Scaffold(
+          key: _scaffoldKey,
           appBar: AppBar(
             elevation: 1,
             backgroundColor: Colors.white,
             foregroundColor: Colors.black87,
+            leading: !isDesktop
+                ? IconButton(
+                    icon: const Icon(Icons.menu),
+                    tooltip: 'Navigation Menu',
+                    onPressed: () {
+                      _scaffoldKey.currentState?.openDrawer();
+                    },
+                  )
+                : null,
+            titleSpacing: isDesktop ? 16 : 4,
             title: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.store, color: Colors.indigo.shade700),
+                Icon(Icons.store, color: Colors.indigo.shade700, size: 22),
                 const SizedBox(width: 8),
-                Text(
-                  shop?.name ?? 'Unified POS',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                Flexible(
+                  child: Text(
+                    shop?.name ?? 'Unified POS',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: isSmallMobile ? 14 : 16,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: Colors.indigo.shade50, borderRadius: BorderRadius.circular(4)),
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.indigo.shade50,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                   child: Text(
                     shop?.currency ?? '₹',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.indigo.shade800),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.indigo.shade800,
+                    ),
                   ),
                 ),
               ],
             ),
             actions: [
-              // Low stock alert bell badge (PRD §5.6)
+              // Low stock alert bell badge
               Stack(
                 alignment: Alignment.center,
                 children: [
@@ -182,44 +210,53 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
+                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                         child: Text(
                           '${alertsState.alertCount}',
-                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
 
-              // User Info Pill
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: user?.isOwner ?? false ? Colors.amber.shade100 : Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: user?.isOwner ?? false ? Colors.amber.shade400 : Colors.grey.shade300),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      user?.isOwner ?? false ? Icons.admin_panel_settings : Icons.person,
-                      size: 14,
-                      color: user?.isOwner ?? false ? Colors.amber.shade900 : Colors.black87,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      user?.fullName ?? 'User',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+              // User Info Pill (compact on small mobile, expanded on desktop/tablet)
+              if (!isSmallMobile)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  decoration: BoxDecoration(
+                    color: user?.isOwner ?? false ? Colors.amber.shade100 : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: user?.isOwner ?? false ? Colors.amber.shade400 : Colors.grey.shade300),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        user?.isOwner ?? false ? Icons.admin_panel_settings : Icons.person,
+                        size: 14,
                         color: user?.isOwner ?? false ? Colors.amber.shade900 : Colors.black87,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          user?.fullName ?? 'User',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: user?.isOwner ?? false ? Colors.amber.shade900 : Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
 
               // Logout Button
               IconButton(
@@ -227,47 +264,132 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
                 tooltip: 'Sign Out',
                 onPressed: () => ref.read(authProvider.notifier).logout(),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
             ],
           ),
-          body: Row(
-            children: [
-              if (isDesktop)
-                NavigationRail(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-                  labelType: NavigationRailLabelType.all,
-                  selectedIconTheme: const IconThemeData(color: Colors.indigo),
-                  selectedLabelTextStyle: const TextStyle(color: Colors.indigo, fontWeight: FontWeight.bold, fontSize: 11),
-                  unselectedLabelTextStyle: TextStyle(color: Colors.grey[700], fontSize: 11),
-                  destinations: permittedTabs.map((tab) {
-                    return NavigationRailDestination(
-                      icon: Icon(tab.icon),
-                      selectedIcon: Icon(tab.activeIcon),
-                      label: Text(tab.label),
-                    );
-                  }).toList(),
-                ),
-              if (isDesktop) const VerticalDivider(thickness: 1, width: 1),
-              Expanded(child: currentTab.widget),
-            ],
-          ),
-          bottomNavigationBar: !isDesktop
-              ? NavigationBar(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-                  destinations: permittedTabs.map((tab) {
-                    return NavigationDestination(
-                      icon: Icon(tab.icon),
-                      selectedIcon: Icon(tab.activeIcon),
-                      label: tab.label,
-                    );
-                  }).toList(),
+          drawer: !isDesktop
+              ? Drawer(
+                  child: Column(
+                    children: [
+                      UserAccountsDrawerHeader(
+                        decoration: BoxDecoration(
+                          color: Colors.indigo.shade700,
+                        ),
+                        currentAccountPicture: CircleAvatar(
+                          backgroundColor: Colors.white,
+                          child: Icon(
+                            user?.isOwner ?? false ? Icons.admin_panel_settings : Icons.person,
+                            color: Colors.indigo.shade800,
+                            size: 32,
+                          ),
+                        ),
+                        accountName: Text(
+                          user?.fullName ?? 'User',
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                        accountEmail: Row(
+                          children: [
+                            Text(user?.isOwner ?? false ? 'Role: Owner (Full Access)' : 'Staff: @${user?.username ?? ""}'),
+                            const SizedBox(width: 6),
+                            if (user?.isOwner ?? false)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: Colors.amber.shade400,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: const Text(
+                                  'OWNER',
+                                  style: TextStyle(color: Colors.black87, fontSize: 10, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.store, color: Colors.indigo),
+                        title: Text(shop?.name ?? 'Shop', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: Text('Currency: ${shop?.currency ?? "₹"} • Tax: ${shop?.taxPercentage ?? 0}%'),
+                      ),
+                      const Divider(),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: EdgeInsets.zero,
+                          itemCount: permittedTabs.length,
+                          itemBuilder: (ctx, idx) {
+                            final tab = permittedTabs[idx];
+                            final isSelected = idx == _selectedIndex;
+
+                            return ListTile(
+                              leading: Icon(
+                                isSelected ? tab.activeIcon : tab.icon,
+                                color: isSelected ? Colors.indigo : Colors.grey[700],
+                              ),
+                              title: Text(
+                                tab.label,
+                                style: TextStyle(
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                  color: isSelected ? Colors.indigo : Colors.black87,
+                                ),
+                              ),
+                              selected: isSelected,
+                              selectedTileColor: Colors.indigo.shade50,
+                              onTap: () {
+                                setState(() => _selectedIndex = idx);
+                                Navigator.of(context).pop();
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      const Divider(),
+                      ListTile(
+                        leading: const Icon(Icons.logout, color: Colors.red),
+                        title: const Text('Sign Out', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          ref.read(authProvider.notifier).logout();
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
                 )
               : null,
+          body: SafeArea(
+            top: false,
+            child: Row(
+              children: [
+                if (isDesktop)
+                  SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: IntrinsicHeight(
+                        child: NavigationRail(
+                          selectedIndex: _selectedIndex,
+                          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                          labelType: NavigationRailLabelType.all,
+                          selectedIconTheme: const IconThemeData(color: Colors.indigo),
+                          selectedLabelTextStyle: const TextStyle(color: Colors.indigo, fontWeight: FontWeight.bold, fontSize: 11),
+                          unselectedLabelTextStyle: TextStyle(color: Colors.grey[700], fontSize: 11),
+                          destinations: permittedTabs.map((tab) {
+                            return NavigationRailDestination(
+                              icon: Icon(tab.icon),
+                              selectedIcon: Icon(tab.activeIcon),
+                              label: Text(tab.label),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (isDesktop) const VerticalDivider(thickness: 1, width: 1),
+                Expanded(child: currentTab.widget),
+              ],
+            ),
+          ),
         );
       },
     );
   }
 }
-

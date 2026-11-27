@@ -84,107 +84,140 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('Shop Profile & Receipt Settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text('PRD §5.1: Manage shop identity, receipt header/footer, and tax rates.', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
-                  const Divider(height: 24),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < 550;
+        final horizontalPadding = isCompact ? 12.0 : 24.0;
+        final cardPadding = isCompact ? 16.0 : 24.0;
 
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(labelText: 'Shop Name *', border: OutlineInputBorder()),
-                  ),
-                  const SizedBox(height: 16),
-
-                  Row(
+        return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Card(
+                child: Padding(
+                  padding: EdgeInsets.all(cardPadding),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _currencyController,
-                          decoration: const InputDecoration(labelText: 'Currency Symbol (e.g. ₹, \$)', border: OutlineInputBorder()),
-                        ),
+                      const Text('Shop Profile & Receipt Settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 4),
+                      Text('PRD §5.1: Manage shop identity, receipt header/footer, and tax rates.', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                      const Divider(height: 24),
+
+                      TextFormField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(labelText: 'Shop Name *', border: OutlineInputBorder(), isDense: true),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: TextFormField(
+                      const SizedBox(height: 14),
+
+                      if (isCompact) ...[
+                        TextFormField(
+                          controller: _currencyController,
+                          decoration: const InputDecoration(labelText: 'Currency Symbol (e.g. ₹, \$)', border: OutlineInputBorder(), isDense: true),
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
                           controller: _taxController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: const InputDecoration(labelText: 'Default Tax Rate (%)', border: OutlineInputBorder()),
+                          decoration: const InputDecoration(labelText: 'Default Tax Rate (%)', border: OutlineInputBorder(), isDense: true),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
+                      ] else
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                controller: _currencyController,
+                                decoration: const InputDecoration(labelText: 'Currency Symbol (e.g. ₹, \$)', border: OutlineInputBorder(), isDense: true),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: TextFormField(
+                                controller: _taxController,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                decoration: const InputDecoration(labelText: 'Default Tax Rate (%)', border: OutlineInputBorder(), isDense: true),
+                              ),
+                            ),
+                          ],
+                        ),
+                      const SizedBox(height: 14),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
+                      if (isCompact) ...[
+                        TextFormField(
                           controller: _phoneController,
-                          decoration: const InputDecoration(labelText: 'Phone Number', border: OutlineInputBorder()),
+                          decoration: const InputDecoration(labelText: 'Phone Number', border: OutlineInputBorder(), isDense: true),
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _addressController,
+                          decoration: const InputDecoration(labelText: 'Shop Address', border: OutlineInputBorder(), isDense: true),
+                        ),
+                      ] else
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                controller: _phoneController,
+                                decoration: const InputDecoration(labelText: 'Phone Number', border: OutlineInputBorder(), isDense: true),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: TextFormField(
+                                controller: _addressController,
+                                decoration: const InputDecoration(labelText: 'Shop Address', border: OutlineInputBorder(), isDense: true),
+                              ),
+                            ),
+                          ],
+                        ),
+                      const SizedBox(height: 14),
+
+                      TextFormField(
+                        controller: _headerController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          labelText: 'Receipt Header Message',
+                          helperText: 'Appears at top of printed thermal receipts',
+                          border: OutlineInputBorder(),
+                          isDense: true,
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _addressController,
-                          decoration: const InputDecoration(labelText: 'Shop Address', border: OutlineInputBorder()),
+                      const SizedBox(height: 14),
+
+                      TextFormField(
+                        controller: _footerController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          labelText: 'Receipt Footer Message',
+                          helperText: 'Appears at bottom of printed thermal receipts',
+                          border: OutlineInputBorder(),
+                          isDense: true,
                         ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.indigo,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onPressed: _isSaving ? null : _saveSettings,
+                        child: _isSaving
+                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Text('Save Shop Profile', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: _headerController,
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Receipt Header Message',
-                      helperText: 'Appears at top of printed thermal receipts',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: _footerController,
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Receipt Footer Message',
-                      helperText: 'Appears at bottom of printed thermal receipts',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.indigo,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    onPressed: _isSaving ? null : _saveSettings,
-                    child: _isSaving
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Text('Save Shop Profile', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
-

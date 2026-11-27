@@ -185,156 +185,175 @@ class ReceiptDialog extends StatelessWidget {
     final isReprint = bill.isReprint || bill.reprintCount > 0;
 
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Container(
-        width: 380,
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Receipt Header
-            Text(
-              bill.shopName ?? 'Store Receipt',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-              textAlign: TextAlign.center,
-            ),
-            if (bill.receiptHeader != null && bill.receiptHeader!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  bill.receiptHeader!,
-                  style: TextStyle(color: Colors.grey[700], fontSize: 12),
-                  textAlign: TextAlign.center,
-                ),
+        width: double.infinity,
+        constraints: const BoxConstraints(maxWidth: 400),
+        padding: const EdgeInsets.all(16),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Receipt Header
+              Text(
+                bill.shopName ?? 'Store Receipt',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                textAlign: TextAlign.center,
               ),
-
-            // Reprint Watermark Badge (PRD §5.3)
-            if (isReprint)
-              Container(
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: Colors.amber.shade100,
-                  border: Border.all(color: Colors.amber.shade800),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: const Text(
-                  '*** REPRINT OF RECEIPT ***',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                    fontSize: 12,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-
-            const Divider(height: 20),
-
-            // Bill metadata
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Bill #: ${bill.billNumber}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                Text(df.format(bill.createdAt), style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-              ],
-            ),
-            if (bill.staffName != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text('Cashier: ${bill.staffName}', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-              ),
-
-            const Divider(height: 16),
-
-            // Item list scrollable
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220),
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: bill.items.length,
-                separatorBuilder: (_, index) => const Divider(height: 8, thickness: 0.5),
-                itemBuilder: (ctx, idx) {
-                  final item = bill.items[idx];
-                  return Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: Text(item.productName, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                      ),
-                      Text(
-                        '${item.quantity.toStringAsFixed(item.quantity % 1 == 0 ? 0 : 2)} ${item.unit} x ${bill.shopCurrency}${item.unitPrice.toStringAsFixed(2)}',
-                        style: TextStyle(fontSize: 11, color: Colors.grey[600]),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${bill.shopCurrency}${item.lineTotal.toStringAsFixed(2)}',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-
-            const Divider(height: 16),
-
-            // Financial Summary
-            _buildSummaryRow('Subtotal', '${bill.shopCurrency}${bill.subtotal.toStringAsFixed(2)}'),
-            if (bill.discountAmount > 0)
-              _buildSummaryRow('Discount', '-${bill.shopCurrency}${bill.discountAmount.toStringAsFixed(2)}', color: Colors.green),
-            if (bill.taxAmount > 0)
-              _buildSummaryRow('Tax', '+${bill.shopCurrency}${bill.taxAmount.toStringAsFixed(2)}'),
-
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('TOTAL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                Text(
-                  '${bill.shopCurrency}${bill.finalTotal.toStringAsFixed(2)}',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.indigo),
-                ),
-              ],
-            ),
-
-            if (bill.receiptFooter != null && bill.receiptFooter!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  bill.receiptFooter!,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 11),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-
-            const SizedBox(height: 16),
-
-            // Actions
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Close'),
+              if (bill.receiptHeader != null && bill.receiptHeader!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    bill.receiptHeader!,
+                    style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.indigo,
-                      foregroundColor: Colors.white,
+
+              // Reprint Watermark Badge (PRD §5.3)
+              if (isReprint)
+                Container(
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.amber.shade100,
+                    border: Border.all(color: Colors.amber.shade800),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: const Text(
+                    '*** REPRINT OF RECEIPT ***',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                      fontSize: 12,
                     ),
-                    onPressed: _printReceipt,
-                    icon: const Icon(Icons.print, size: 18),
-                    label: const Text('Print Receipt'),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              ],
-            ),
-          ],
+
+              const Divider(height: 18),
+
+              // Bill metadata
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      'Bill #: ${bill.billNumber}',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(df.format(bill.createdAt), style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+                ],
+              ),
+              if (bill.staffName != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text('Cashier: ${bill.staffName}', style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+                ),
+
+              const Divider(height: 14),
+
+              // Item list scrollable
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 200),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: bill.items.length,
+                  separatorBuilder: (_, index) => const Divider(height: 8, thickness: 0.5),
+                  itemBuilder: (ctx, idx) {
+                    final item = bill.items[idx];
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.productName,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${item.quantity.toStringAsFixed(item.quantity % 1 == 0 ? 0 : 2)} ${item.unit} × ${bill.shopCurrency}${item.unitPrice.toStringAsFixed(2)}',
+                              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                            ),
+                            Text(
+                              '${bill.shopCurrency}${item.lineTotal.toStringAsFixed(2)}',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+
+              const Divider(height: 14),
+
+              // Financial Summary
+              _buildSummaryRow('Subtotal', '${bill.shopCurrency}${bill.subtotal.toStringAsFixed(2)}'),
+              if (bill.discountAmount > 0)
+                _buildSummaryRow('Discount', '-${bill.shopCurrency}${bill.discountAmount.toStringAsFixed(2)}', color: Colors.green),
+              if (bill.taxAmount > 0)
+                _buildSummaryRow('Tax', '+${bill.shopCurrency}${bill.taxAmount.toStringAsFixed(2)}'),
+
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('TOTAL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  Text(
+                    '${bill.shopCurrency}${bill.finalTotal.toStringAsFixed(2)}',
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Colors.indigo),
+                  ),
+                ],
+              ),
+
+              if (bill.receiptFooter != null && bill.receiptFooter!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    bill.receiptFooter!,
+                    style: TextStyle(color: Colors.grey[600], fontSize: 11),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+
+              const SizedBox(height: 16),
+
+              // Actions
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Close'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.indigo,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      onPressed: _printReceipt,
+                      icon: const Icon(Icons.print, size: 16),
+                      label: const Text('Print Receipt', style: TextStyle(fontSize: 13)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -346,11 +365,10 @@ class ReceiptDialog extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13)),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+          Text(label, style: const TextStyle(fontSize: 12)),
+          Text(value, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
         ],
       ),
     );
   }
 }
-

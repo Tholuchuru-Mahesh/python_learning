@@ -11,12 +11,9 @@ class ApiService {
   String? _token;
 
   String get baseUrl {
-    if (kIsWeb) {
-      return 'http://localhost:3000';
-    }
-    // Android emulator alias for host machine
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:3000';
+    const customUrl = String.fromEnvironment('API_URL');
+    if (customUrl.isNotEmpty) {
+      return customUrl;
     }
     return 'http://localhost:3000';
   }
